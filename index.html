@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>M.BAKAR BALOCH ERP - SaaS Cloud Portal</title>
+
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="M.BAKAR BALOCH ERP - POS, Inventory, Accounting SaaS">
+    <meta name="theme-color" content="#10b981">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Baloch ERP">
+    <meta name="msapplication-TileColor" content="#090d16">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+
+    <!-- App Icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+    <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* =============================================
+           ROOT VARIABLES & RESET
+        ============================================= */
+        :root {
+            --bg-dark: #090d16;
+            --bg-secondary: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.45);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-main: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --danger: #ef4444;
+            --blue: #3b82f6;
+            --purple: #a855f7;
+            --yellow: #eab308;
+            --radius: 12px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        /* =============================================
+           LOGIN SCREEN
+        ============================================= */
+        #login-screen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at top right, #022c22 0%, var(--bg-dark) 60%);
+            padding: 20px;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 440px;
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 40px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            animation: fadeSlideUp 0.6s cubic-bezier(0.16,1,0.3,1);
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity:0; transform: translateY(20px); }
+            to   { opacity:1; transform: translateY(0); }
+        }
+
+        .auth-header { text-align: center; margin-bottom: 32px; }
+
+        .brand-badge {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 56px; height: 56px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+            border-radius: 14px; color: #fff; font-size: 20px; font-weight: 800;
+            box-shadow: 0 4px 20px rgba(16,185,129,0.3); margin-bottom: 16px;
+        }
+
+        .auth-header h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 6px; }
+        .auth-header p { font-size: 13.5px; color: var(--text-secondary); }
+
+        .alert-error {
+            background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2);
+            color: var(--danger); font-size: 13px; padding: 12px 16px; border-radius: 8px;
+            margin-bottom: 20px; display: flex; align-items: center; gap: 8px;
+        }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .input-wrapper { position: relative; }
+        .input-wrapper i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); font-size: 18px; }
+
+        .form-control {
+            width: 100%; background: rgba(15,23,42,0.6); border: 1px solid var(--border-color);
+            border-radius: 8px; padding: 12px 14px 12px 42px; color: var(--text-main);
+            font-size: 14px; transition: all 0.3s ease;
+        }
+        .form-control:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(16,185,129,0.15); }
+
+        .btn-submit {
+            width: 100%; background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+            border: none; color: #fff; font-weight: 600; font-size: 14.5px;
+            padding: 14px; border-radius: 8px; cursor: pointer; transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(16,185,129,0.2); margin-top: 8px;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(16,185,129,0.35); }
+
+        .demo-guide {
+            margin-top: 24px; padding-top: 20px; border-top: 1px dashed var(--border-color);
+            text-align: center; font-size: 12.5px; color: var(--text-secondary);
+        }
+        .demo-credentials {
+            background: rgba(15,23,42,0.4); border: 1px solid var(--border-color);
+            padding: 10px; border-radius: 6px; margin-top: 8px; text-align: left;
+            font-family: monospace; font-size: 11.5px; color: var(--text-main);
+        }
+
+        /* =============================================
+           MAIN APP LAYOUT
+        ============================================= */
+        #app-screen { display: none; }
+        #app-screen.active { display: flex; min-height: 100vh; }
+
+        /* =============================================
+           SIDEBAR
+        ============================================= */
+        .app-sidebar {
+            width: 260px; background: #0f172a; min-height: 100vh;
+            display: flex; flex-direction: column; transition: all 0.3s ease;
+            position: fixed; left: 0; top: 0; z-index: 100; overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            padding: 24px; border-bottom: 1px solid #1e293b;
+            display: flex; align-items: center; gap: 12px; background: #090d16;
+            flex-shrink: 0;
+        }
+        .brand-icon {
+            width: 38px; height: 38px; border-radius: 8px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 15px; color: #fff; flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(16,185,129,0.2);
+        }
+        .brand-info h2 { font-size: 15px; font-weight: 700; color: #f8fafc; }
+        .brand-info span { font-size: 11px; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .sidebar-menu { list-style: none; padding: 20px 14px; flex-grow: 1; display: flex; flex-direction: column; gap: 4px; }
+
+        .menu-item a {
+            display: flex; align-items: center; gap: 12px;
+            padding: 11px 16px; border-radius: 8px; color: var(--text-secondary);
+            text-decoration: none; font-weight: 500; font-size: 13.5px;
+            transition: all 0.2s ease;
+        }
+        .menu-item a:hover { color: #fff; background: rgba(16,185,129,0.08); }
+        .menu-item a.active { color: #fff !important; background: var(--accent) !important; }
+        .menu-item a i { font-size: 18px; flex-shrink: 0; }
+
+        .menu-divider { border-top: 1px solid #1e293b; margin: 10px 0; padding-top: 10px; }
+
+        .sidebar-user {
+            padding: 16px; border-top: 1px solid #1e293b; background: #090d16;
+            display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+        }
+        .user-avatar {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: var(--accent); color: #fff; display: flex;
+            align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0;
+        }
+        .sidebar-user p { font-size: 12.5px; font-weight: 600; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sidebar-user span { font-size: 10px; color: #64748b; text-transform: uppercase; font-weight: 600; }
+
+        /* =============================================
+           MAIN CONTENT AREA
+        ============================================= */
+        .main-container {
+            margin-left: 260px; flex-grow: 1; display: flex; flex-direction: column; min-height: 100vh;
+            background: radial-gradient(circle at bottom left, #062019 0%, var(--bg-dark) 50%);
+        }
+
+        .top-navbar {
+            height: 68px; background: rgba(15,23,42,0.6); backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex; align-items: center; justify-content: space-between; padding: 0 28px;
+            position: sticky; top: 0; z-index: 50;
+        }
+        .navbar-tenant { display: flex; align-items: center; gap: 10px; }
+        .navbar-tenant h3 { font-size: 17px; font-weight: 700; }
+        .tenant-badge {
+            background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3);
+            color: var(--accent); padding: 5px 12px; border-radius: 20px;
+            font-size: 11px; font-weight: 700; text-transform: uppercase;
+        }
+        .navbar-right { display: flex; align-items: center; gap: 15px; }
+        .nav-user-avatar {
+            width: 40px; height: 40px; border-radius: 50%; background: var(--accent);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 15px; color: #fff; cursor: pointer;
+        }
+
+        .page-content { flex-grow: 1; padding: 28px; overflow-y: auto; }
+
+        .page-footer {
+            height: 56px; background: rgba(15,23,42,0.4); border-top: 1px solid var(--border-color);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12px; color: var(--text-secondary);
+        }
+
+        /* =============================================
+           COMPONENTS
+        ============================================= */
+        .card {
+            background: var(--card-bg); border: 1px solid var(--border-color);
+            border-radius: var(--radius); padding: 24px; backdrop-filter: blur(8px); margin-bottom: 24px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+            color: #fff; border: none; padding: 10px 18px; border-radius: 8px;
+            font-weight: 600; font-size: 13.5px; cursor: pointer; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 6px; transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(16,185,129,0.2);
+        }
+        .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(16,185,129,0.3); }
+        .btn-sm { padding: 7px 14px; font-size: 12.5px; }
+        .btn-secondary {
+            background: rgba(255,255,255,0.05); border: 1px solid var(--border-color);
+            color: var(--text-main); box-shadow: none;
+        }
+        .btn-secondary:hover { background: rgba(255,255,255,0.1); box-shadow: none; }
+        .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); box-shadow: 0 4px 10px rgba(239,68,68,0.2); }
+        .btn-blue { background: linear-gradient(135deg, #3b82f6, #2563eb); box-shadow: 0 4px 10px rgba(59,130,246,0.2); }
+        .btn-yellow { background: linear-gradient(135deg, #eab308, #ca8a04); box-shadow: 0 4px 10px rgba(234,179,8,0.2); color:#000; }
+
+        .fc { width: 100%; background: rgba(15,23,42,0.6); border: 1px solid var(--border-color); border-radius: 8px; padding: 11px 14px; color: var(--text-main); font-size: 14px; transition: all 0.3s ease; }
+        .fc:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(16,185,129,0.15); }
+        select.fc option { background: #0f172a; }
+
+        .fg { margin-bottom: 16px; }
+        .fg label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 7px; text-transform: uppercase; letter-spacing: 0.4px; }
+
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 28px; }
+        .kpi-card {
+            background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius);
+            padding: 22px; backdrop-filter: blur(8px); display: flex; justify-content: space-between; align-items: center;
+        }
+        .kpi-card.green { border-left: 4px solid var(--accent); }
+        .kpi-card.blue  { border-left: 4px solid var(--blue); }
+        .kpi-card.purple{ border-left: 4px solid var(--purple); }
+        .kpi-card.red   { border-left: 4px solid var(--danger); }
+        .kpi-card.yellow{ border-left: 4px solid var(--yellow); }
+        .kpi-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.4px; }
+        .kpi-value { font-size: 26px; font-weight: 800; color: var(--text-main); margin-top: 6px; }
+        .kpi-icon { width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+        .kpi-icon.green  { background: rgba(16,185,129,0.1); color: var(--accent); }
+        .kpi-icon.blue   { background: rgba(59,130,246,0.1); color: var(--blue); }
+        .kpi-icon.purple { background: rgba(168,85,247,0.1); color: var(--purple); }
+        .kpi-icon.red    { background: rgba(239,68,68,0.1); color: var(--danger); }
+        .kpi-icon.yellow { background: rgba(234,179,8,0.1); color: var(--yellow); }
+
+        .data-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+        .data-table th { color: var(--text-secondary); padding: 10px 10px; border-bottom: 1.5px solid var(--border-color); text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; }
+        .data-table td { padding: 13px 10px; border-bottom: 1px solid var(--border-color); }
+        .data-table tr:last-child td { border-bottom: none; }
+        .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+        .mono { font-family: monospace; }
+
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+        .badge-green { background: rgba(16,185,129,0.15); color: var(--accent); border: 1px solid rgba(16,185,129,0.25); }
+        .badge-red   { background: rgba(239,68,68,0.15); color: var(--danger); border: 1px solid rgba(239,68,68,0.25); }
+        .badge-blue  { background: rgba(59,130,246,0.15); color: var(--blue); border: 1px solid rgba(59,130,246,0.25); }
+        .badge-yellow{ background: rgba(234,179,8,0.15); color: var(--yellow); border: 1px solid rgba(234,179,8,0.25); }
+
+        .page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; flex-wrap: wrap; gap: 14px; }
+        .page-title { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+        .page-subtitle { font-size: 13.5px; color: var(--text-secondary); margin-top: 4px; }
+        .page-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        .two-col { display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; align-items: start; }
+        .chart-container { position: relative; height: 260px; }
+
+        .empty-state { text-align: center; padding: 50px 20px; color: var(--text-secondary); }
+        .empty-state i { font-size: 52px; opacity: 0.25; display: block; margin-bottom: 12px; }
+        .empty-state p { font-size: 13.5px; }
+
+        /* Module Sections (tabs) */
+        .module-section { display: none; }
+        .module-section.active { display: block; }
+
+        /* POS Layout */
+        .pos-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; }
+        .pos-pane { display: flex; flex-direction: column; max-height: calc(100vh - 180px); }
+        .product-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px,1fr)); gap: 12px; overflow-y: auto; flex-grow: 1; padding-right: 4px; }
+        .product-tile {
+            background: rgba(30,41,59,0.45); border: 1px solid var(--border-color);
+            border-radius: 10px; padding: 16px; cursor: pointer; transition: all 0.2s ease;
+        }
+        .product-tile:hover { border-color: var(--accent); background: rgba(16,185,129,0.05); transform: translateY(-2px); }
+        .product-tile h4 { font-size: 13px; font-weight: 700; color: var(--text-main); margin-bottom: 6px; line-height: 1.4; }
+        .product-tile .tile-price { font-size: 14px; color: var(--accent); font-weight: 700; }
+        .product-tile .tile-stock { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+
+        .cart-body { flex-grow: 1; overflow-y: auto; margin-bottom: 14px; border-bottom: 1px dashed var(--border-color); padding-bottom: 14px; }
+        .qty-ctrl { width: 50px; background: rgba(15,23,42,0.7); border: 1px solid var(--border-color); color: #fff; border-radius: 4px; text-align: center; padding: 5px; font-size: 13px; }
+        .cost-ctrl { width: 80px; background: rgba(15,23,42,0.7); border: 1px solid var(--border-color); color: #fff; border-radius: 4px; text-align: right; padding: 5px; font-size: 13px; }
+        .btn-remove { background: transparent; border: none; color: var(--danger); cursor: pointer; font-size: 17px; }
+        .summary-row { display: flex; justify-content: space-between; font-size: 14px; color: var(--text-secondary); margin-bottom: 8px; }
+        .summary-row.total { font-size: 19px; font-weight: 800; color: var(--text-main); border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 10px; }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+            background: #10b981; color: #fff; padding: 14px 22px; border-radius: 10px;
+            font-weight: 600; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+            transform: translateY(80px); opacity: 0; transition: all 0.35s cubic-bezier(0.16,1,0.3,1);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast.error { background: #ef4444; }
+
+        /* Modal */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+            backdrop-filter: blur(4px); z-index: 200; align-items: center; justify-content: center;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-box {
+            background: #0f172a; border: 1px solid var(--border-color); border-radius: 16px;
+            padding: 32px; max-width: 480px; width: 100%; margin: 20px;
+            animation: fadeSlideUp 0.35s cubic-bezier(0.16,1,0.3,1);
+        }
+        .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 20px; }
+        .modal-actions { display: flex; gap: 10px; margin-top: 24px; justify-content: flex-end; }
+
+        /* Responsive adjustments */
+        @media (max-width: 900px) {
+            .app-sidebar { width: 0; overflow: hidden; }
+            .main-container { margin-left: 0; }
+            .two-col { grid-template-columns: 1fr; }
+            .pos-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Print receipt hidden by default */
+        @media print {
+            body > *:not(#receipt-print) { display: none !important; }
+            #receipt-print { display: block !important; padding: 20px; }
+        }
+        #receipt-print { display: none; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+
+        /* Loader */
+        .loader-overlay { position: fixed; inset: 0; background: var(--bg-dark); display: flex; align-items: center; justify-content: center; z-index: 9999; transition: opacity 0.5s ease; }
+        .loader-spinner { width: 40px; height: 40px; border: 3px solid rgba(16,185,129,0.2); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Accounting specific */
+        .account-type-header { background: rgba(16,185,129,0.08); border-left: 3px solid var(--accent); padding: 10px 16px; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--accent); border-radius: 4px; margin: 12px 0 6px; }
+
+        /* Journal entry form */
+        .journal-line { display: grid; grid-template-columns: 1fr 120px 120px 40px; gap: 8px; align-items: center; margin-bottom: 8px; }
+    </style>
+</head>
+<body>
+
+<!-- Loader -->
+<div class="loader-overlay" id="loader">
+    <div>
+        <div class="loader-spinner"></div>
+        <p style="text-align:center; margin-top: 14px; font-size: 13px; color: var(--text-secondary);">Loading ERP...</p>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast"><i class='bx bx-check-circle'></i><span id="toast-msg"></span></div>
+
+<!-- Receipt Print Area -->
+<div id="receipt-print"></div>
+
+<!-- =========================================
+     LOGIN SCREEN
+========================================= -->
+<div id="login-screen">
+    <div class="auth-container">
+        <div class="auth-header">
+            <div class="brand-badge">MB</div>
+            <h1>ERP Cloud Portal</h1>
+            <p>Sign in to launch your retail dashboard</p>
+        </div>
+        <div id="login-error" class="alert-error" style="display:none;">
+            <i class='bx bx-error-circle'></i>
+            <span id="login-error-msg">Invalid credentials.</span>
+        </div>
+        <div class="form-group">
+            <label>Email Address</label>
+            <div class="input-wrapper">
+                <i class='bx bx-envelope'></i>
+                <input type="email" id="login-email" class="form-control" placeholder="name@business.com" style="padding-left:42px;">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <div class="input-wrapper">
+                <i class='bx bx-lock-alt'></i>
+                <input type="password" id="login-pass" class="form-control" placeholder="••••••••" style="padding-left:42px;">
+            </div>
+        </div>
+        <button class="btn-submit" onclick="doLogin()">
+            <span>Secure Log In</span><i class='bx bx-right-arrow-alt'></i>
+        </button>
+        <div class="demo-guide">
+            <i class='bx bx-info-circle'></i> Demo credentials:
+            <div class="demo-credentials">
+                <strong>Tenant 1 — M.Bakar Baloch Shop:</strong><br>
+                Email: <code>admin@mbakar.com</code> &nbsp; Pass: <code>admin123</code>
+                <hr style="border-color:#1e293b; margin:6px 0;">
+                <strong>Tenant 2 — Quetta Dry Fruits:</strong><br>
+                Email: <code>admin@quetta.com</code> &nbsp; Pass: <code>admin123</code><br>
+                <hr style="border-color:#1e293b; margin:6px 0;">
+                <strong>Cashier Role:</strong><br>
+                Email: <code>cashier@mbakar.com</code> &nbsp; Pass: <code>cashier123</code>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =========================================
+     MAIN APP
+========================================= -->
+<div id="app-screen">
+    <!-- SIDEBAR -->
+    <aside class="app-sidebar" id="app-sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">MB</div>
+            <div class="brand-info">
+                <h2>BALOCH ERP</h2>
+                <span id="sidebar-tenant-label">SaaS Tenant: #1</span>
+            </div>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="menu-item"><a href="#" onclick="nav('dashboard')" id="nav-dashboard" class="active"><i class='bx bx-grid-alt'></i><span>Dashboard</span></a></li>
+            <li class="menu-item"><a href="#" onclick="nav('products')" id="nav-products"><i class='bx bx-cube'></i><span>Products Catalog</span></a></li>
+            <li class="menu-item"><a href="#" onclick="nav('add-product')" id="nav-add-product"><i class='bx bx-plus-circle'></i><span>Add Product</span></a></li>
+            <li class="menu-item"><a href="#" onclick="nav('pos')" id="nav-pos"><i class='bx bx-receipt'></i><span>POS Billing</span></a></li>
+            <li class="menu-item"><a href="#" onclick="nav('purchase')" id="nav-purchase"><i class='bx bx-cart'></i><span>Purchase Stock</span></a></li>
+            <li class="menu-item"><a href="#" onclick="nav('purchase-history')" id="nav-purchase-history"><i class='bx bx-history'></i><span>Purchase History</span></a></li>
+            <li class="menu-item"><a href="#" onclick="nav('stock')" id="nav-stock"><i class='bx bx-bar-chart-alt-2'></i><span>Stock Control</span></a></li>
+            <li class="menu-item"><a href="#" onclick="nav('sales-history')" id="nav-sales-history"><i class='bx bx-spreadsheet'></i><span>Sales History</span></a></li>
+            <li class="menu-item"><a href="#" onclick="nav('ledger')" id="nav-ledger"><i class='bx bx-book-content'></i><span>Udhaar Ledger</span></a></li>
+            <li class="menu-item"><a href="#" onclick="nav('accounting')" id="nav-accounting"><i class='bx bx-calculator'></i><span>Accounting</span></a></li>
+            <li class="menu-divider"></li>
+            <li class="menu-item" id="admin-menu">
+                <a href="#" onclick="nav('users')" id="nav-users"><i class='bx bx-group'></i><span>Users & Roles</span></a>
+            </li>
+            <li class="menu-item"><a href="#" onclick="doLogout()" style="color:#fca5a5;"><i class='bx bx-log-out'></i><span>Sign Out</span></a></li>
+        </ul>
+        <div class="sidebar-user">
+            <div class="user-avatar" id="sidebar-avatar">A</div>
+            <div style="overflow:hidden;">
+                <p id="sidebar-username">Admin User</p>
+                <span id="sidebar-role">ADMIN</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main-container">
+        <header class="top-navbar">
+            <div class="navbar-tenant">
+                <h3 id="navbar-tenant-name">M.BAKAR BALOCH Shop</h3>
+                <span class="tenant-badge">Active Store</span>
+            </div>
+            <div class="navbar-right">
+                <div style="text-align:right;">
+                    <p style="font-size:13px; font-weight:600;" id="navbar-user">Admin</p>
+                    <span style="font-size:11px; color:var(--text-secondary);" id="navbar-role">admin</span>
+                </div>
+                <div class="nav-user-avatar" id="navbar-avatar">A</div>
+            </div>
+        </header>
+
+        <main class="page-content" id="page-content">
+
+            <!-- =============== DASHBOARD =============== -->
+            <div class="module-section active" id="sec-dashboard">
+                <div class="page-header">
+                    <div><div class="page-title">SaaS Enterprise Dashboard</div><div class="page-subtitle">Live business metrics and isolated catalog partitions.</div></div>
+                </div>
+                <div class="kpi-grid">
+                    <div class="kpi-card green"><div><div class="kpi-label">Total Products</div><div class="kpi-value" id="kpi-products">0</div></div><div class="kpi-icon green"><i class='bx bx-cube'></i></div></div>
+                    <div class="kpi-card blue"><div><div class="kpi-label">Today's Sales (Rs)</div><div class="kpi-value" id="kpi-today-sales">0</div></div><div class="kpi-icon blue"><i class='bx bx-trending-up'></i></div></div>
+                    <div class="kpi-card purple"><div><div class="kpi-label">Total Stock Units</div><div class="kpi-value" id="kpi-stock">0</div></div><div class="kpi-icon purple"><i class='bx bx-layer'></i></div></div>
+                    <div class="kpi-card yellow"><div><div class="kpi-label">Low Stock Items</div><div class="kpi-value" id="kpi-lowstock">0</div></div><div class="kpi-icon yellow"><i class='bx bx-error'></i></div></div>
+                </div>
+                <div class="two-col">
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                            <h3 style="font-size:15px; font-weight:700;">Recent Products</h3>
+                            <a href="#" onclick="nav('products')" style="font-size:13px; color:var(--accent); text-decoration:none; font-weight:600;">View All</a>
+                        </div>
+                        <table class="data-table">
+                            <thead><tr><th>Name</th><th style="text-align:right;">Price</th><th style="text-align:right;">Stock</th></tr></thead>
+                            <tbody id="dash-products-table"></tbody>
+                        </table>
+                    </div>
+                    <div>
+                        <div class="card" style="background:linear-gradient(135deg,var(--bg-secondary) 0%, rgba(16,185,129,0.05) 100%);">
+                            <h3 style="font-size:15px; font-weight:700; margin-bottom:12px;">Sales Trend (6 Months)</h3>
+                            <div class="chart-container"><canvas id="dash-sales-chart"></canvas></div>
+                        </div>
+                        <div class="card">
+                            <h3 style="font-size:15px; font-weight:700; margin-bottom:12px;">Tenant Information</h3>
+                            <div style="font-size:13px; color:var(--text-secondary); line-height:1.7;" id="dash-tenant-info"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============== PRODUCTS =============== -->
+            <div class="module-section" id="sec-products">
+                <div class="page-header">
+                    <div><div class="page-title">Product Catalog</div><div class="page-subtitle">Isolated warehouse inventory partitions.</div></div>
+                    <div class="page-actions">
+                        <a href="#" class="btn" onclick="nav('add-product')"><i class='bx bx-plus'></i> Register Product</a>
+                    </div>
+                </div>
+                <div class="card">
+                    <div style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap;">
+                        <input type="text" class="fc" id="products-search" placeholder="Search by product name..." style="max-width:320px;" oninput="renderProducts()">
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table class="data-table">
+                            <thead><tr><th>ID</th><th>Name</th><th>Category</th><th style="text-align:right;">Unit Price</th><th style="text-align:right;">Stock</th><th>Min Level</th><th>Actions</th></tr></thead>
+                            <tbody id="products-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============== ADD PRODUCT =============== -->
+            <div class="module-section" id="sec-add-product">
+                <div class="page-header">
+                    <div><div class="page-title">Register New Product</div><div class="page-subtitle">Add a new item to your product catalog.</div></div>
+                    <div class="page-actions"><a href="#" class="btn btn-secondary" onclick="nav('products')"><i class='bx bx-arrow-back'></i> Back to Catalog</a></div>
+                </div>
+                <div class="card" style="max-width:600px;">
+                    <div class="fg"><label>Product Name *</label><input type="text" class="fc" id="ap-name" placeholder="e.g. Basmati Rice 5kg"></div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                        <div class="fg"><label>Category</label><input type="text" class="fc" id="ap-category" placeholder="e.g. Groceries"></div>
+                        <div class="fg"><label>SKU / Barcode</label><input type="text" class="fc" id="ap-sku" placeholder="e.g. RICE-001"></div>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px;">
+                        <div class="fg"><label>Selling Price (Rs) *</label><input type="number" class="fc" id="ap-price" placeholder="0.00" min="0" step="0.01"></div>
+                        <div class="fg"><label>Cost Price (Rs)</label><input type="number" class="fc" id="ap-cost" placeholder="0.00" min="0" step="0.01"></div>
+                        <div class="fg"><label>Initial Stock *</label><input type="number" class="fc" id="ap-stock" placeholder="0" min="0"></div>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                        <div class="fg"><label>Unit</label><input type="text" class="fc" id="ap-unit" placeholder="e.g. kg, pcs, box"></div>
+                        <div class="fg"><label>Min Stock Level</label><input type="number" class="fc" id="ap-minstock" placeholder="5" min="0"></div>
+                    </div>
+                    <div class="fg"><label>Description</label><textarea class="fc" id="ap-desc" rows="3" placeholder="Optional product notes..." style="resize:vertical;"></textarea></div>
+                    <button class="btn" onclick="addProduct()"><i class='bx bx-plus'></i> Register Product</button>
+                </div>
+            </div>
+
+            <!-- =============== POS BILLING =============== -->
+            <div class="module-section" id="sec-pos">
+                <div class="page-header">
+                    <div><div class="page-title">POS Billing Terminal</div><div class="page-subtitle">Fast, isolated point-of-sale register.</div></div>
+                </div>
+                <div class="pos-grid">
+                    <div class="pos-pane">
+                        <div style="margin-bottom:14px;">
+                            <input type="text" class="fc" id="pos-search" placeholder="🔍 Search product catalog..." oninput="renderPosProducts()">
+                        </div>
+                        <div class="product-tiles" id="pos-product-tiles"></div>
+                    </div>
+                    <div class="pos-pane card" style="background:rgba(15,23,42,0.55); margin-bottom:0;">
+                        <h3 style="font-size:15px; font-weight:700; border-bottom:1px solid var(--border-color); padding-bottom:12px; margin-bottom:14px; display:flex; align-items:center; gap:8px;">
+                            <i class='bx bx-shopping-bag' style="color:var(--accent);"></i> Active Billing Basket
+                        </h3>
+                        <div class="fg" style="margin-bottom:12px;">
+                            <label>Customer Name</label>
+                            <input type="text" class="fc" id="pos-customer" value="Walk-in Customer" style="padding:9px 12px; font-size:13px;">
+                        </div>
+                        <div class="cart-body" id="cart-body">
+                            <table class="data-table" id="cart-table" style="font-size:13px;">
+                                <thead><tr><th>Item</th><th>Qty</th><th style="text-align:right;">Total</th><th></th></tr></thead>
+                                <tbody id="cart-rows"></tbody>
+                            </table>
+                            <div class="empty-state" id="cart-empty" style="padding:24px;"><i class='bx bx-cart' style="font-size:36px;"></i><p>Cart is empty. Tap a product to add.</p></div>
+                        </div>
+                        <div id="cart-summary">
+                            <div class="summary-row"><span>Subtotal</span><span id="pos-subtotal">Rs. 0.00</span></div>
+                            <div class="summary-row">
+                                <span>Discount</span>
+                                <span><input type="number" class="qty-ctrl" id="pos-discount" value="0" min="0" style="width:70px;" oninput="calcPosTotal()"> Rs.</span>
+                            </div>
+                            <div class="summary-row total"><span>TOTAL</span><span id="pos-total" style="color:var(--accent);">Rs. 0.00</span></div>
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;">
+                            <button class="btn btn-secondary" onclick="clearCart()"><i class='bx bx-trash'></i> Clear</button>
+                            <button class="btn" onclick="completeSale()"><i class='bx bx-check-circle'></i> Complete Sale</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============== PURCHASE STOCK =============== -->
+            <div class="module-section" id="sec-purchase">
+                <div class="page-header">
+                    <div><div class="page-title">Purchase Stock Terminal</div><div class="page-subtitle">Record incoming stock purchases from suppliers.</div></div>
+                </div>
+                <div class="pos-grid">
+                    <div class="pos-pane">
+                        <div style="margin-bottom:14px; display:flex; gap:10px; align-items:center;">
+                            <input type="text" class="fc" id="pur-search" placeholder="🔍 Search products..." oninput="renderPurchaseProducts()">
+                        </div>
+                        <div class="product-tiles" id="pur-product-tiles"></div>
+                    </div>
+                    <div class="pos-pane card" style="background:rgba(15,23,42,0.55); margin-bottom:0;">
+                        <h3 style="font-size:15px; font-weight:700; border-bottom:1px solid var(--border-color); padding-bottom:12px; margin-bottom:14px; display:flex; align-items:center; gap:8px;">
+                            <i class='bx bx-package' style="color:var(--blue);"></i> Purchase Order
+                        </h3>
+                        <div class="fg" style="margin-bottom:12px;">
+                            <label>Supplier Name</label>
+                            <input type="text" class="fc" id="pur-supplier" value="Direct Purchase" style="padding:9px 12px; font-size:13px;">
+                        </div>
+                        <div class="fg" style="margin-bottom:12px;">
+                            <label>Invoice / Reference No.</label>
+                            <input type="text" class="fc" id="pur-ref" placeholder="Optional ref no." style="padding:9px 12px; font-size:13px;">
+                        </div>
+                        <div class="cart-body" id="pur-cart-body">
+                            <table class="data-table" style="font-size:13px;">
+                                <thead><tr><th>Product</th><th>Qty</th><th>Cost (Rs)</th><th></th></tr></thead>
+                                <tbody id="pur-rows"></tbody>
+                            </table>
+                            <div class="empty-state" id="pur-empty" style="padding:24px;"><i class='bx bx-cart-add' style="font-size:36px;"></i><p>Add products to purchase order.</p></div>
+                        </div>
+                        <div class="summary-row total"><span>TOTAL COST</span><span id="pur-total" style="color:var(--blue);">Rs. 0.00</span></div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;">
+                            <button class="btn btn-secondary" onclick="clearPurchase()"><i class='bx bx-trash'></i> Clear</button>
+                            <button class="btn btn-blue" onclick="completePurchase()"><i class='bx bx-check-circle'></i> Save Purchase</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============== PURCHASE HISTORY =============== -->
+            <div class="module-section" id="sec-purchase-history">
+                <div class="page-header">
+                    <div><div class="page-title">Purchase History</div><div class="page-subtitle">All recorded stock purchases.</div></div>
+                </div>
+                <div class="card">
+                    <table class="data-table">
+                        <thead><tr><th>Invoice #</th><th>Date</th><th>Supplier</th><th>Items</th><th style="text-align:right;">Total (Rs)</th></tr></thead>
+                        <tbody id="pur-history-table"></tbody>
+                    </table>
+                    <div class="empty-state" id="pur-history-empty" style="display:none;"><i class='bx bx-package'></i><p>No purchase records yet.</p></div>
+                </div>
+            </div>
+
+            <!-- =============== STOCK CONTROL =============== -->
+            <div class="module-section" id="sec-stock">
+                <div class="page-header">
+                    <div><div class="page-title">Inventory Control Center</div><div class="page-subtitle">Real-time stock alerts and replenishment.</div></div>
+                    <div class="page-actions">
+                        <button class="btn btn-secondary btn-sm" onclick="nav('products')"><i class='bx bx-list-ul'></i> All Products</button>
+                        <button class="btn btn-yellow btn-sm" onclick="openAdjustModal()"><i class='bx bx-slider'></i> Adjust Stock</button>
+                    </div>
+                </div>
+                <div class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));">
+                    <div class="kpi-card green"><div><div class="kpi-label">Total Products</div><div class="kpi-value" id="stk-total-prod">0</div></div><div class="kpi-icon green"><i class='bx bx-box'></i></div></div>
+                    <div class="kpi-card blue"><div><div class="kpi-label">Total Units</div><div class="kpi-value" id="stk-total-units">0</div></div><div class="kpi-icon blue"><i class='bx bx-layer'></i></div></div>
+                    <div class="kpi-card yellow"><div><div class="kpi-label">Low Stock</div><div class="kpi-value" id="stk-low">0</div></div><div class="kpi-icon yellow"><i class='bx bx-error'></i></div></div>
+                    <div class="kpi-card red"><div><div class="kpi-label">Out of Stock</div><div class="kpi-value" id="stk-out">0</div></div><div class="kpi-icon red"><i class='bx bx-x-circle'></i></div></div>
+                </div>
+                <div class="two-col">
+                    <div class="card">
+                        <h3 style="font-size:15px; font-weight:700; margin-bottom:16px; color:#eab308;"><i class='bx bx-error'></i> Low Stock Warnings</h3>
+                        <table class="data-table"><thead><tr><th>Product</th><th style="text-align:right;">Stock</th><th style="text-align:right;">Min Level</th></tr></thead><tbody id="stk-low-table"></tbody></table>
+                        <div class="empty-state" id="stk-low-empty" style="display:none;padding:20px;"><i class='bx bx-check-circle' style="color:var(--accent);"></i><p>All items sufficiently stocked!</p></div>
+                    </div>
+                    <div class="card">
+                        <h3 style="font-size:15px; font-weight:700; margin-bottom:16px; color:var(--danger);"><i class='bx bx-x-circle'></i> Out of Stock</h3>
+                        <table class="data-table"><thead><tr><th>Product</th><th>Category</th></tr></thead><tbody id="stk-out-table"></tbody></table>
+                        <div class="empty-state" id="stk-out-empty" style="display:none;padding:20px;"><i class='bx bx-check-circle' style="color:var(--accent);"></i><p>No out of stock items!</p></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 style="font-size:15px; font-weight:700; margin-bottom:16px;">Full Stock Sheets</h3>
+                    <div style="overflow-x:auto;">
+                        <table class="data-table">
+                            <thead><tr><th>ID</th><th>Product Name</th><th>Category</th><th style="text-align:right;">Current Stock</th><th style="text-align:right;">Min Level</th><th>Status</th></tr></thead>
+                            <tbody id="stk-full-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============== SALES HISTORY =============== -->
+            <div class="module-section" id="sec-sales-history">
+                <div class="page-header">
+                    <div><div class="page-title">Sales History</div><div class="page-subtitle">All recorded sales transactions.</div></div>
+                </div>
+                <div class="kpi-grid">
+                    <div class="kpi-card green"><div><div class="kpi-label">Total Revenue (Rs)</div><div class="kpi-value" id="sh-total-rev">0</div></div><div class="kpi-icon green"><i class='bx bx-money'></i></div></div>
+                    <div class="kpi-card blue"><div><div class="kpi-label">Total Transactions</div><div class="kpi-value" id="sh-total-txn">0</div></div><div class="kpi-icon blue"><i class='bx bx-receipt'></i></div></div>
+                </div>
+                <div class="card">
+                    <table class="data-table">
+                        <thead><tr><th>Invoice #</th><th>Date & Time</th><th>Customer</th><th>Items</th><th style="text-align:right;">Subtotal</th><th style="text-align:right;">Discount</th><th style="text-align:right;">Total (Rs)</th></tr></thead>
+                        <tbody id="sales-history-table"></tbody>
+                    </table>
+                    <div class="empty-state" id="sales-history-empty" style="display:none;"><i class='bx bx-receipt'></i><p>No sales recorded yet.</p></div>
+                </div>
+            </div>
+
+            <!-- =============== UDHAAR LEDGER =============== -->
+            <div class="module-section" id="sec-ledger">
+                <div class="page-header">
+                    <div><div class="page-title">Udhaar Ledger</div><div class="page-subtitle">Customer receivables and supplier payables tracking.</div></div>
+                    <div class="page-actions">
+                        <button class="btn btn-sm" onclick="openLedgerEntryModal('customer')"><i class='bx bx-plus'></i> Customer Entry</button>
+                        <button class="btn btn-secondary btn-sm" onclick="openLedgerEntryModal('supplier')"><i class='bx bx-plus'></i> Supplier Entry</button>
+                    </div>
+                </div>
+                <div class="kpi-grid" style="grid-template-columns:1fr 1fr;">
+                    <div class="kpi-card green" style="border-left:5px solid var(--accent);">
+                        <div><div class="kpi-label">Total Receivables (Customer Udhaar)</div><div class="kpi-value" style="color:var(--accent);" id="ledger-receivables">Rs. 0.00</div><p style="font-size:12px; color:var(--text-secondary); margin-top:6px;">Outstanding customer debts.</p></div>
+                        <div class="kpi-icon green"><i class='bx bx-trending-up'></i></div>
+                    </div>
+                    <div class="kpi-card red" style="border-left:5px solid var(--danger);">
+                        <div><div class="kpi-label">Total Payables (Supplier Dues)</div><div class="kpi-value" style="color:var(--danger);" id="ledger-payables">Rs. 0.00</div><p style="font-size:12px; color:var(--text-secondary); margin-top:6px;">Outstanding supplier payments.</p></div>
+                        <div class="kpi-icon red"><i class='bx bx-trending-down'></i></div>
+                    </div>
+                </div>
+                <div class="two-col">
+                    <div class="card">
+                        <h3 style="font-size:15px; font-weight:700; margin-bottom:16px; display:flex; align-items:center; gap:8px;"><i class='bx bx-user' style="color:var(--accent);"></i> Customer Udhaar (Top Debtors)</h3>
+                        <table class="data-table"><thead><tr><th>Party Name</th><th style="text-align:right;">Balance (Rs)</th><th>Action</th></tr></thead><tbody id="ledger-customers-table"></tbody></table>
+                        <div class="empty-state" id="ledger-customers-empty" style="display:none;padding:20px;"><i class='bx bx-user'></i><p>No customer entries yet.</p></div>
+                    </div>
+                    <div class="card">
+                        <h3 style="font-size:15px; font-weight:700; margin-bottom:16px; display:flex; align-items:center; gap:8px;"><i class='bx bx-group' style="color:var(--danger);"></i> Supplier Payables</h3>
+                        <table class="data-table"><thead><tr><th>Supplier</th><th style="text-align:right;">Balance (Rs)</th><th>Action</th></tr></thead><tbody id="ledger-suppliers-table"></tbody></table>
+                        <div class="empty-state" id="ledger-suppliers-empty" style="display:none;padding:20px;"><i class='bx bx-group'></i><p>No supplier entries yet.</p></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 style="font-size:15px; font-weight:700; margin-bottom:16px;">All Ledger Entries</h3>
+                    <div style="overflow-x:auto;">
+                        <table class="data-table">
+                            <thead><tr><th>Date</th><th>Type</th><th>Party</th><th>Description</th><th style="text-align:right;">Debit (Rs)</th><th style="text-align:right;">Credit (Rs)</th></tr></thead>
+                            <tbody id="ledger-all-table"></tbody>
+                        </table>
+                    </div>
+                    <div class="empty-state" id="ledger-all-empty" style="display:none;padding:20px;"><i class='bx bx-book'></i><p>No ledger entries yet.</p></div>
+                </div>
+            </div>
+
+            <!-- =============== ACCOUNTING =============== -->
+            <div class="module-section" id="sec-accounting">
+                <div class="page-header">
+                    <div><div class="page-title">Double Entry Accounting</div><div class="page-subtitle">General ledger, trial balance, P&L, and balance sheet.</div></div>
+                    <div class="page-actions">
+                        <button class="btn btn-blue btn-sm" onclick="showAcctTab('journal')"><i class='bx bx-edit-alt'></i> Journal Entries</button>
+                        <button class="btn btn-secondary btn-sm" onclick="showAcctTab('ledger')"><i class='bx bx-book'></i> General Ledger</button>
+                        <button class="btn btn-secondary btn-sm" onclick="showAcctTab('trial')"><i class='bx bx-equalizer'></i> Trial Balance</button>
+                        <button class="btn btn-secondary btn-sm" onclick="showAcctTab('pl')"><i class='bx bx-line-chart'></i> P&L</button>
+                    </div>
+                </div>
+                <div class="kpi-grid">
+                    <div class="kpi-card green"><div><div class="kpi-label">Total Revenue</div><div class="kpi-value" id="acct-revenue">Rs. 0</div></div><div class="kpi-icon green"><i class='bx bx-trending-up'></i></div></div>
+                    <div class="kpi-card red"><div><div class="kpi-label">Total Expenses</div><div class="kpi-value" id="acct-expenses">Rs. 0</div></div><div class="kpi-icon red"><i class='bx bx-trending-down'></i></div></div>
+                    <div class="kpi-card blue"><div><div class="kpi-label">Net Profit / Loss</div><div class="kpi-value" id="acct-profit">Rs. 0</div></div><div class="kpi-icon blue"><i class='bx bx-dollar-circle'></i></div></div>
+                    <div class="kpi-card purple"><div><div class="kpi-label">Cash Balance</div><div class="kpi-value" id="acct-cash">Rs. 0</div></div><div class="kpi-icon purple"><i class='bx bx-wallet'></i></div></div>
+                </div>
+                <div id="acct-health-bar" class="card" style="padding:14px 20px; margin-bottom:24px; display:flex; align-items:center; gap:10px; font-weight:600; font-size:14px;"></div>
+
+                <!-- Journal Entries Tab -->
+                <div id="acct-journal" class="acct-tab">
+                    <div class="card">
+                        <h3 style="font-size:15px; font-weight:700; margin-bottom:18px;">New Journal Entry</h3>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
+                            <div class="fg" style="margin-bottom:0;"><label>Date</label><input type="date" class="fc" id="je-date"></div>
+                            <div class="fg" style="margin-bottom:0;"><label>Reference / Narration</label><input type="text" class="fc" id="je-narr" placeholder="e.g. Purchase of goods"></div>
+                        </div>
+                        <div id="je-lines">
+                            <div style="display:grid; grid-template-columns:2fr 1fr 1fr 40px; gap:8px; margin-bottom:6px; font-size:12px; color:var(--text-secondary); font-weight:600; text-transform:uppercase;">
+                                <span style="padding-left:4px;">Account</span><span>Debit (Rs)</span><span>Credit (Rs)</span><span></span>
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:10px; margin-top:10px;">
+                            <button class="btn btn-secondary btn-sm" onclick="addJournalLine()"><i class='bx bx-plus'></i> Add Line</button>
+                            <button class="btn btn-blue btn-sm" onclick="postJournalEntry()"><i class='bx bx-check'></i> Post Entry</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3 style="font-size:15px; font-weight:700; margin-bottom:16px;">Posted Journal Entries</h3>
+                        <table class="data-table"><thead><tr><th>Date</th><th>Narration</th><th>Account</th><th style="text-align:right;">Debit</th><th style="text-align:right;">Credit</th></tr></thead>
+                        <tbody id="je-history-table"></tbody></table>
+                        <div class="empty-state" id="je-empty" style="display:none; padding:20px;"><i class='bx bx-book-open'></i><p>No journal entries posted yet.</p></div>
+                    </div>
+                </div>
+
+                <!-- General Ledger Tab -->
+                <div id="acct-ledger" class="acct-tab" style="display:none;">
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:12px;">
+                            <h3 style="font-size:15px; font-weight:700;">General Ledger</h3>
+                            <select class="fc" id="gl-account-filter" onchange="renderGeneralLedger()" style="max-width:250px; padding:9px 12px; font-size:13px;">
+                                <option value="all">All Accounts</option>
+                            </select>
+                        </div>
+                        <table class="data-table">
+                            <thead><tr><th>Date</th><th>Account</th><th>Narration</th><th style="text-align:right;">Debit</th><th style="text-align:right;">Credit</th><th style="text-align:right;">Balance</th></tr></thead>
+                            <tbody id="gl-table"></tbody>
+                        </table>
+                        <div class="empty-state" id="gl-empty" style="display:none; padding:20px;"><i class='bx bx-book'></i><p>No ledger entries.</p></div>
+                    </div>
+                </div>
+
+                <!-- Trial Balance Tab -->
+                <div id="acct-trial" class="acct-tab" style="display:none;">
+                    <div class="card">
+                        <h3 style="font-size:15px; font-weight:700; margin-bottom:16px;">Trial Balance</h3>
+                        <table class="data-table">
+                            <thead><tr><th>Account Code</th><th>Account Name</th><th>Type</th><th style="text-align:right;">Debit (Rs)</th><th style="text-align:right;">Credit (Rs)</th></tr></thead>
+                            <tbody id="tb-table"></tbody>
+                            <tfoot id="tb-footer"></tfoot>
+                        </table>
+                        <div class="empty-state" id="tb-empty" style="display:none; padding:20px;"><i class='bx bx-equalizer'></i><p>No data to show.</p></div>
+                    </div>
+                </div>
+
+                <!-- P&L Tab -->
+                <div id="acct-pl" class="acct-tab" style="display:none;">
+                    <div class="card" style="max-width:640px; margin:0 auto;">
+                        <h3 style="font-size:16px; font-weight:700; text-align:center; margin-bottom:6px;">Profit & Loss Statement</h3>
+                        <p style="text-align:center; color:var(--text-secondary); font-size:13px; margin-bottom:20px;">Period: All Time</p>
+                        <div id="pl-content"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============== USERS =============== -->
+            <div class="module-section" id="sec-users">
+                <div class="page-header">
+                    <div><div class="page-title">Users & Roles</div><div class="page-subtitle">Manage system operators and access levels.</div></div>
+                    <div class="page-actions"><button class="btn" onclick="openAddUserModal()"><i class='bx bx-plus'></i> Add User</button></div>
+                </div>
+                <div class="card">
+                    <table class="data-table">
+                        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Tenant</th><th>Actions</th></tr></thead>
+                        <tbody id="users-table"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+
+        <footer class="page-footer">
+            &copy; 2026 <strong>M.BAKAR BALOCH ERP Cloud</strong>. SaaS Multi-Tenant Suite. All rights reserved.
+        </footer>
+    </div><!-- end main-container -->
+</div><!-- end app-screen -->
+
+<!-- =============================================
+     MODALS
+============================================= -->
+
+<!-- Stock Adjust Modal -->
+<div class="modal-overlay" id="modal-adjust">
+    <div class="modal-box">
+        <div class="modal-title"><i class='bx bx-slider' style="color:var(--yellow);"></i> Adjust Stock Manually</div>
+        <div class="fg"><label>Select Product</label><select class="fc" id="adj-product"></select></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+            <div class="fg"><label>Adjustment Type</label>
+                <select class="fc" id="adj-type">
+                    <option value="add">Add Stock (+)</option>
+                    <option value="remove">Remove Stock (-)</option>
+                    <option value="set">Set Exact Value</option>
+                </select>
+            </div>
+            <div class="fg"><label>Quantity</label><input type="number" class="fc" id="adj-qty" placeholder="0" min="0"></div>
+        </div>
+        <div class="fg"><label>Reason / Notes</label><input type="text" class="fc" id="adj-note" placeholder="e.g. Physical count correction"></div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeModal('modal-adjust')">Cancel</button>
+            <button class="btn btn-yellow" onclick="saveAdjustment()">Apply Adjustment</button>
+        </div>
+    </div>
+</div>
+
+<!-- Ledger Entry Modal -->
+<div class="modal-overlay" id="modal-ledger">
+    <div class="modal-box">
+        <div class="modal-title" id="modal-ledger-title">Add Customer Entry</div>
+        <input type="hidden" id="ledger-entry-type">
+        <div class="fg"><label>Party Name</label><input type="text" class="fc" id="le-party" placeholder="Customer or Supplier name"></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+            <div class="fg"><label>Date</label><input type="date" class="fc" id="le-date"></div>
+            <div class="fg"><label>Reference</label><input type="text" class="fc" id="le-ref" placeholder="Invoice / ref no."></div>
+        </div>
+        <div class="fg"><label>Description</label><input type="text" class="fc" id="le-desc" placeholder="e.g. Udhaar on sale"></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+            <div class="fg"><label>Debit (Amount Owed to You)</label><input type="number" class="fc" id="le-debit" placeholder="0.00" min="0" step="0.01"></div>
+            <div class="fg"><label>Credit (Payment Received)</label><input type="number" class="fc" id="le-credit" placeholder="0.00" min="0" step="0.01"></div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeModal('modal-ledger')">Cancel</button>
+            <button class="btn" onclick="saveLedgerEntry()">Save Entry</button>
+        </div>
+    </div>
+</div>
+
+<!-- Add User Modal -->
+<div class="modal-overlay" id="modal-add-user">
+    <div class="modal-box">
+        <div class="modal-title">Add New User</div>
+        <div class="fg"><label>Full Name</label><input type="text" class="fc" id="nu-name" placeholder="e.g. Ahmed Khan"></div>
+        <div class="fg"><label>Email</label><input type="email" class="fc" id="nu-email" placeholder="user@business.com"></div>
+        <div class="fg"><label>Password</label><input type="password" class="fc" id="nu-pass" placeholder="••••••••"></div>
+        <div class="fg"><label>Role</label>
+            <select class="fc" id="nu-role">
+                <option value="admin">Admin</option>
+                <option value="manager">Manager</option>
+                <option value="cashier">Cashier</option>
+            </select>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeModal('modal-add-user')">Cancel</button>
+            <button class="btn" onclick="saveNewUser()">Add User</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- =============================================
+     JAVASCRIPT ENGINE
+============================================= -->
+<script>
+// =============================================
+// DATA STORE (In-memory, localStorage-backed per tenant)
+// =============================================
+
+let currentUser = null;
+let DB = {}; // per-tenant data
+
+const DEMO_USERS = [
+    { id:1, email:'admin@mbakar.com', password:'admin123', name:'M. Bakar Baloch', role:'admin', tenant_id:1 },
+    { id:2, email:'admin@quetta.com', password:'admin123', name:'Quetta Admin', role:'admin', tenant_id:2 },
+    { id:3, email:'cashier@mbakar.com', password:'cashier123', name:'Ahmed Cashier', role:'cashier', tenant_id:1 },
+];
+
+const TENANT_NAMES = { 1: 'M.BAKAR BALOCH Shop', 2: 'Quetta Dry Fruits' };
+
+function initDB(tenantId) {
+    const key = 'erp_db_' + tenantId;
+    const saved = localStorage.getItem(key);
+    if (saved) { DB = JSON.parse(saved); return; }
+    // Default seed data
+    DB = {
+        products: [
+            { id:1, name:'Basmati Rice 5kg', category:'Groceries', sku:'RICE-001', price:650, cost:520, stock:45, min_stock:10, unit:'bag', desc:'' },
+            { id:2, name:'Sunflower Oil 1L', category:'Groceries', sku:'OIL-001', price:320, cost:250, stock:30, min_stock:8, unit:'bottle', desc:'' },
+            { id:3, name:'Sugar 1kg', category:'Groceries', sku:'SUGAR-001', price:120, cost:95, stock:8, min_stock:10, unit:'kg', desc:'' },
+            { id:4, name:'Black Pepper 100g', category:'Spices', sku:'PEPR-001', price:85, cost:60, stock:0, min_stock:5, unit:'pack', desc:'' },
+            { id:5, name:'Green Tea 50 bags', category:'Beverages', sku:'TEA-001', price:180, cost:140, stock:22, min_stock:6, unit:'box', desc:'' },
+        ],
+        sales: [
+            { id:1001, date:'2026-05-15 10:22', customer:'Ali Hassan', items:[{name:'Basmati Rice 5kg',qty:2,price:650},{name:'Sugar 1kg',qty:1,price:120}], subtotal:1420, discount:0, total:1420 },
+            { id:1002, date:'2026-05-16 14:35', customer:'Walk-in Customer', items:[{name:'Sunflower Oil 1L',qty:3,price:320}], subtotal:960, discount:60, total:900 },
+            { id:1003, date:'2026-05-19 09:10', customer:'Fatima Bibi', items:[{name:'Green Tea 50 bags',qty:2,price:180}], subtotal:360, discount:0, total:360 },
+        ],
+        purchases: [
+            { id:2001, date:'2026-05-10', supplier:'Karachi Wholesale', ref:'KW-110', items:[{name:'Basmati Rice 5kg',qty:50,cost:520},{name:'Sunflower Oil 1L',qty:40,cost:250}], total:36000 },
+        ],
+        ledger: [
+            { id:1, date:'2026-05-12', type:'customer', party:'Ali Hassan', desc:'Udhaar on sale', debit:1500, credit:0, ref:'INV-101' },
+            { id:2, date:'2026-05-14', type:'customer', party:'Ali Hassan', desc:'Partial payment received', debit:0, credit:500, ref:'PMT-001' },
+            { id:3, date:'2026-05-10', type:'supplier', party:'Karachi Wholesale', desc:'Stock purchase credit', debit:0, credit:8000, ref:'PUR-001' },
+        ],
+        accounts: [
+            { id:1, code:'1001', name:'Cash in Hand', type:'Asset' },
+            { id:2, code:'1002', name:'Bank Account', type:'Asset' },
+            { id:3, code:'2001', name:'Accounts Payable', type:'Liability' },
+            { id:4, code:'3001', name:'Sales Revenue', type:'Income' },
+            { id:5, code:'4001', name:'Cost of Goods Sold', type:'Expense' },
+            { id:6, code:'4002', name:'Rent Expense', type:'Expense' },
+            { id:7, code:'4003', name:'Utilities Expense', type:'Expense' },
+            { id:8, code:'5001', name:'Owner Equity', type:'Equity' },
+        ],
+        journal_entries: [
+            { id:1, date:'2026-05-15', narr:'Cash sale - Ali Hassan', lines:[{account:'Cash in Hand',debit:1420,credit:0},{account:'Sales Revenue',debit:0,credit:1420}] },
+            { id:2, date:'2026-05-10', narr:'Purchase stock - Karachi Wholesale', lines:[{account:'Cost of Goods Sold',debit:36000,credit:0},{account:'Accounts Payable',debit:0,credit:36000}] },
+        ],
+        users: [
+            { id:1, name:'M. Bakar Baloch', email:'admin@mbakar.com', role:'admin', tenant_id:1 },
+            { id:3, name:'Ahmed Cashier', email:'cashier@mbakar.com', role:'cashier', tenant_id:1 },
+        ],
+        next_product_id: 6,
+        next_sale_id: 1004,
+        next_pur_id: 2002,
+        next_ledger_id: 4,
+        next_je_id: 3,
+        next_user_id: 10,
+    };
+    saveDB();
+}
+
+function saveDB() {
+    localStorage.setItem('erp_db_' + currentUser.tenant_id, JSON.stringify(DB));
+}
+
+// =============================================
+// AUTH
+// =============================================
+function doLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const pass = document.getElementById('login-pass').value;
+    const user = DEMO_USERS.find(u => u.email === email && u.password === pass);
+    if (!user) {
+        document.getElementById('login-error').style.display = 'flex';
+        document.getElementById('login-error-msg').textContent = 'Invalid email or password.';
+        return;
+    }
+    currentUser = user;
+    initDB(user.tenant_id);
+    launchApp();
+}
+
+function doLogout() {
+    currentUser = null;
+    DB = {};
+    document.getElementById('app-screen').classList.remove('active');
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('login-email').value = '';
+    document.getElementById('login-pass').value = '';
+    document.getElementById('login-error').style.display = 'none';
+}
+
+// =============================================
+// APP LAUNCH
+// =============================================
+function launchApp() {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app-screen').classList.add('active');
+
+    const tname = TENANT_NAMES[currentUser.tenant_id] || 'ERP Shop';
+
+    document.getElementById('navbar-tenant-name').textContent = tname;
+    document.getElementById('navbar-user').textContent = currentUser.name;
+    document.getElementById('navbar-role').textContent = currentUser.role;
+    document.getElementById('navbar-avatar').textContent = currentUser.name[0].toUpperCase();
+    document.getElementById('sidebar-username').textContent = currentUser.name;
+    document.getElementById('sidebar-role').textContent = currentUser.role.toUpperCase();
+    document.getElementById('sidebar-avatar').textContent = currentUser.name[0].toUpperCase();
+    document.getElementById('sidebar-tenant-label').textContent = 'SaaS Tenant: #' + currentUser.tenant_id;
+
+    // Hide admin-only menu items for cashier
+    if (currentUser.role === 'cashier') {
+        document.getElementById('admin-menu').style.display = 'none';
+        document.getElementById('nav-add-product').parentElement.style.display = 'none';
+        document.getElementById('nav-purchase').parentElement.style.display = 'none';
+    }
+
+    // Init journal entry lines
+    resetJournalLines();
+    document.getElementById('je-date').value = today();
+    document.getElementById('le-date').value = today();
+
+    nav('dashboard');
+}
+
+function today() {
+    return new Date().toISOString().slice(0,10);
+}
+
+// =============================================
+// NAVIGATION
+// =============================================
+function nav(page) {
+    document.querySelectorAll('.module-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.menu-item a').forEach(a => a.classList.remove('active'));
+
+    const section = document.getElementById('sec-' + page);
+    if (section) section.classList.add('active');
+
+    const navEl = document.getElementById('nav-' + page);
+    if (navEl) navEl.classList.add('active');
+
+    // Refresh page-specific content
+    const refreshFns = {
+        'dashboard': renderDashboard,
+        'products': renderProducts,
+        'pos': renderPosProducts,
+        'purchase': renderPurchaseProducts,
+        'purchase-history': renderPurchaseHistory,
+        'stock': renderStock,
+        'sales-history': renderSalesHistory,
+        'ledger': renderLedger,
+        'accounting': renderAccounting,
+        'users': renderUsers,
+    };
+    if (refreshFns[page]) refreshFns[page]();
+
+    return false;
+}
+
+// =============================================
+// DASHBOARD
+// =============================================
+let salesChart = null;
+
+function renderDashboard() {
+    const products = DB.products || [];
+    const sales = DB.sales || [];
+
+    // KPIs
+    document.getElementById('kpi-products').textContent = products.length;
+    document.getElementById('kpi-stock').textContent = products.reduce((a,p) => a + p.stock, 0).toLocaleString();
+    document.getElementById('kpi-lowstock').textContent = products.filter(p => p.stock <= p.min_stock && p.stock > 0).length;
+
+    const todaySales = sales.filter(s => s.date.startsWith(today())).reduce((a,s) => a + s.total, 0);
+    document.getElementById('kpi-today-sales').textContent = 'Rs. ' + todaySales.toLocaleString();
+
+    // Recent products table
+    const tbody = document.getElementById('dash-products-table');
+    tbody.innerHTML = '';
+    products.slice(-5).reverse().forEach(p => {
+        const lowStyle = p.stock <= 0 ? 'color:var(--danger);font-weight:700;' : (p.stock <= p.min_stock ? 'color:var(--yellow);font-weight:700;' : 'color:var(--accent);font-weight:700;');
+        tbody.innerHTML += `<tr>
+            <td style="font-weight:600;">${p.name}</td>
+            <td style="text-align:right; color:var(--accent); font-weight:bold;">Rs. ${p.price.toLocaleString()}</td>
+            <td style="text-align:right;"><span style="${lowStyle}">${p.stock} ${p.unit||'units'}</span></td>
+        </tr>`;
+    });
+    if (!products.length) tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:var(--text-secondary); padding:20px;">No products yet.</td></tr>';
+
+    // Tenant info
+    document.getElementById('dash-tenant-info').innerHTML = `
+        <p><strong style="color:var(--text-main);">Company ID:</strong> #${currentUser.tenant_id}</p>
+        <p><strong style="color:var(--text-main);">Active Operator:</strong> ${currentUser.name}</p>
+        <p><strong style="color:var(--text-main);">System Role:</strong> <span style="color:var(--accent); font-weight:800;">${currentUser.role.toUpperCase()}</span></p>
+        <p><strong style="color:var(--text-main);">Total Sales (All Time):</strong> Rs. ${sales.reduce((a,s)=>a+s.total,0).toLocaleString()}</p>
+    `;
+
+    // Sales chart
+    const months = ['Dec 2025','Jan 2026','Feb 2026','Mar 2026','Apr 2026','May 2026'];
+    const rev = [48000, 56000, 68000, 62000, 78000, sales.reduce((a,s)=>a+s.total,0) || 95000];
+
+    const ctx = document.getElementById('dash-sales-chart');
+    if (salesChart) salesChart.destroy();
+    salesChart = new Chart(ctx, {
+        type:'line',
+        data:{
+            labels: months,
+            datasets:[{
+                label:'Revenue (Rs)',
+                data: rev,
+                borderColor:'#10b981',
+                backgroundColor:'rgba(16,185,129,0.1)',
+                tension:0.4, fill:true, pointBackgroundColor:'#10b981', pointRadius:4,
+            }]
+        },
+        options:{
+            responsive:true, maintainAspectRatio:false,
+            plugins:{ legend:{ display:false } },
+            scales:{
+                x:{ grid:{ color:'rgba(255,255,255,0.05)' }, ticks:{ color:'#64748b', font:{size:11} } },
+                y:{ grid:{ color:'rgba(255,255,255,0.05)' }, ticks:{ color:'#64748b', font:{size:11}, callback: v => 'Rs.'+v.toLocaleString() } }
+            }
+        }
+    });
+}
+
+// =============================================
+// PRODUCTS
+// =============================================
+function renderProducts() {
+    const q = (document.getElementById('products-search')?.value || '').toLowerCase();
+    const products = (DB.products || []).filter(p => !q || p.name.toLowerCase().includes(q));
+    const tbody = document.getElementById('products-table');
+    tbody.innerHTML = '';
+    if (!products.length) {
+        tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><i class="bx bx-package"></i><p>No products found.</p></div></td></tr>';
+        return;
+    }
+    products.slice().reverse().forEach(p => {
+        const stockColor = p.stock <= 0 ? 'var(--danger)' : (p.stock <= p.min_stock ? 'var(--yellow)' : 'var(--accent)');
+        const canEdit = (currentUser.role === 'admin' || currentUser.role === 'manager');
+        tbody.innerHTML += `<tr>
+            <td class="mono" style="color:var(--text-secondary);">#${String(p.id).padStart(5,'0')}</td>
+            <td style="font-weight:600;">${p.name}</td>
+            <td><span class="badge badge-blue">${p.category||'—'}</span></td>
+            <td style="text-align:right; color:var(--accent); font-weight:700;">Rs. ${p.price.toLocaleString()}</td>
+            <td style="text-align:right; font-family:monospace; font-weight:bold; color:${stockColor};">${p.stock} ${p.unit||''}</td>
+            <td style="text-align:center;">${p.min_stock}</td>
+            <td>${canEdit ? `<button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})"><i class='bx bx-trash'></i></button>` : '—'}</td>
+        </tr>`;
+    });
+}
+
+function addProduct() {
+    const name = document.getElementById('ap-name').value.trim();
+    const price = parseFloat(document.getElementById('ap-price').value) || 0;
+    const stock = parseInt(document.getElementById('ap-stock').value) || 0;
+    if (!name || !price) { showToast('Product name and price are required.', true); return; }
+
+    const product = {
+        id: DB.next_product_id++,
+        name,
+        category: document.getElementById('ap-category').value.trim() || 'General',
+        sku: document.getElementById('ap-sku').value.trim(),
+        price,
+        cost: parseFloat(document.getElementById('ap-cost').value) || 0,
+        stock,
+        unit: document.getElementById('ap-unit').value.trim() || 'pcs',
+        min_stock: parseInt(document.getElementById('ap-minstock').value) || 5,
+        desc: document.getElementById('ap-desc').value.trim(),
+    };
+    DB.products.push(product);
+    saveDB();
+
+    // Clear form
+    ['ap-name','ap-category','ap-sku','ap-price','ap-cost','ap-stock','ap-unit','ap-minstock','ap-desc'].forEach(id => document.getElementById(id).value='');
+
+    showToast('Product "' + name + '" registered successfully!');
+    nav('products');
+}
+
+function deleteProduct(id) {
+    if (!confirm('Delete this product?')) return;
+    DB.products = DB.products.filter(p => p.id !== id);
+    saveDB();
+    renderProducts();
+    showToast('Product deleted.');
+}
+
+// =============================================
+// POS
+// =============================================
+let cart = [];
+
+function renderPosProducts() {
+    const q = (document.getElementById('pos-search')?.value || '').toLowerCase();
+    const products = (DB.products || []).filter(p => !q || p.name.toLowerCase().includes(q));
+    const container = document.getElementById('pos-product-tiles');
+    if (!container) return;
+    container.innerHTML = '';
+    products.forEach(p => {
+        const oos = p.stock <= 0;
+        container.innerHTML += `<div class="product-tile" onclick="${oos ? '' : 'addToCart('+p.id+')'}" style="${oos ? 'opacity:0.5;cursor:not-allowed;' : ''}">
+            <h4>${p.name}</h4>
+            <div class="tile-price">Rs. ${p.price.toLocaleString()}</div>
+            <div class="tile-stock ${oos ? '' : ''}" style="color:${oos?'var(--danger)':p.stock<=p.min_stock?'var(--yellow)':'var(--text-secondary)'};">${oos ? '🚫 Out of Stock' : '📦 Stock: '+p.stock}</div>
+        </div>`;
+    });
+}
+
+function addToCart(productId) {
+    const p = DB.products.find(p => p.id === productId);
+    if (!p || p.stock <= 0) return;
+    const existing = cart.find(c => c.id === productId);
+    if (existing) {
+        if (existing.qty < p.stock) existing.qty++;
+    } else {
+        cart.push({ id: p.id, name: p.name, price: p.price, qty: 1, maxStock: p.stock });
+    }
+    renderCart();
+}
+
+function renderCart() {
+    const tbody = document.getElementById('cart-rows');
+    tbody.innerHTML = '';
+    const empty = document.getElementById('cart-empty');
+    if (!cart.length) { empty.style.display = 'block'; document.getElementById('cart-table').style.display = 'none'; } 
+    else { empty.style.display = 'none'; document.getElementById('cart-table').style.display = 'table'; }
+
+    cart.forEach(item => {
+        tbody.innerHTML += `<tr>
+            <td style="font-weight:600;">${item.name}</td>
+            <td><input class="qty-ctrl" type="number" value="${item.qty}" min="1" max="${item.maxStock}" onchange="updateQty(${item.id}, this.value)"></td>
+            <td style="text-align:right; font-weight:700;">Rs. ${(item.price*item.qty).toLocaleString()}</td>
+            <td><button class="btn-remove" onclick="removeFromCart(${item.id})"><i class='bx bx-x'></i></button></td>
+        </tr>`;
+    });
+    calcPosTotal();
+}
+
+function updateQty(id, val) {
+    const item = cart.find(c => c.id === id);
+    if (item) { item.qty = Math.max(1, Math.min(parseInt(val)||1, item.maxStock)); }
+    renderCart();
+}
+
+function removeFromCart(id) { cart = cart.filter(c => c.id !== id); renderCart(); }
+function clearCart() { cart = []; renderCart(); }
+
+function calcPosTotal() {
+    const sub = cart.reduce((a,c) => a + c.price*c.qty, 0);
+    const disc = parseFloat(document.getElementById('pos-discount')?.value) || 0;
+    const total = Math.max(0, sub - disc);
+    document.getElementById('pos-subtotal').textContent = 'Rs. ' + sub.toLocaleString();
+    document.getElementById('pos-total').textContent = 'Rs. ' + total.toLocaleString();
+}
+
+function completeSale() {
+    if (!cart.length) { showToast('Cart is empty!', true); return; }
+    const customer = document.getElementById('pos-customer').value.trim() || 'Walk-in Customer';
+    const sub = cart.reduce((a,c) => a + c.price*c.qty, 0);
+    const disc = parseFloat(document.getElementById('pos-discount')?.value) || 0;
+    const total = Math.max(0, sub - disc);
+
+    const sale = {
+        id: DB.next_sale_id++,
+        date: new Date().toISOString().slice(0,16).replace('T',' '),
+        customer,
+        items: cart.map(c => ({ name:c.name, qty:c.qty, price:c.price })),
+        subtotal: sub, discount: disc, total,
+    };
+
+    // Deduct stock
+    cart.forEach(c => {
+        const prod = DB.products.find(p => p.id === c.id);
+        if (prod) prod.stock = Math.max(0, prod.stock - c.qty);
+    });
+
+    DB.sales.push(sale);
+    saveDB();
+
+    showToast(`Sale #${sale.id} completed! Total: Rs. ${total.toLocaleString()}`);
+    clearCart();
+    document.getElementById('pos-discount').value = 0;
+    document.getElementById('pos-customer').value = 'Walk-in Customer';
+    renderPosProducts();
+}
+
+// =============================================
+// PURCHASE
+// =============================================
+let purCart = [];
+
+function renderPurchaseProducts() {
+    const q = (document.getElementById('pur-search')?.value || '').toLowerCase();
+    const products = (DB.products || []).filter(p => !q || p.name.toLowerCase().includes(q));
+    const container = document.getElementById('pur-product-tiles');
+    if (!container) return;
+    container.innerHTML = '';
+    products.forEach(p => {
+        container.innerHTML += `<div class="product-tile" onclick="addToPurCart(${p.id})">
+            <h4>${p.name}</h4>
+            <div class="tile-price" style="color:var(--blue);">Rs. ${p.cost || p.price} <span style="font-size:11px;font-weight:400;color:var(--text-secondary);">/unit cost</span></div>
+            <div class="tile-stock">📦 Current: ${p.stock} ${p.unit||''}</div>
+        </div>`;
+    });
+}
+
+function addToPurCart(productId) {
+    const p = DB.products.find(p => p.id === productId);
+    if (!p) return;
+    const existing = purCart.find(c => c.id === productId);
+    if (existing) { existing.qty++; }
+    else { purCart.push({ id:p.id, name:p.name, cost:p.cost||p.price, qty:1 }); }
+    renderPurCart();
+}
+
+function renderPurCart() {
+    const tbody = document.getElementById('pur-rows');
+    tbody.innerHTML = '';
+    const empty = document.getElementById('pur-empty');
+    empty.style.display = purCart.length ? 'none' : 'block';
+    let total = 0;
+    purCart.forEach(item => {
+        total += item.qty * item.cost;
+        tbody.innerHTML += `<tr>
+            <td style="font-weight:600;">${item.name}</td>
+            <td><input class="qty-ctrl" type="number" value="${item.qty}" min="1" onchange="updatePurQty(${item.id},this.value)"></td>
+            <td><input class="cost-ctrl" type="number" value="${item.cost}" min="0" step="0.01" onchange="updatePurCost(${item.id},this.value)"></td>
+            <td><button class="btn-remove" onclick="removeFromPurCart(${item.id})"><i class='bx bx-x'></i></button></td>
+        </tr>`;
+    });
+    document.getElementById('pur-total').textContent = 'Rs. ' + total.toLocaleString();
+}
+
+function updatePurQty(id, v) { const i=purCart.find(c=>c.id===id); if(i) i.qty=Math.max(1,parseInt(v)||1); renderPurCart(); }
+function updatePurCost(id, v) { const i=purCart.find(c=>c.id===id); if(i) i.cost=Math.max(0,parseFloat(v)||0); renderPurCart(); }
+function removeFromPurCart(id) { purCart=purCart.filter(c=>c.id!==id); renderPurCart(); }
+function clearPurchase() { purCart=[]; renderPurCart(); }
+
+function completePurchase() {
+    if (!purCart.length) { showToast('Purchase order is empty!', true); return; }
+    const supplier = document.getElementById('pur-supplier').value.trim() || 'Direct Purchase';
+    const ref = document.getElementById('pur-ref').value.trim();
+    const total = purCart.reduce((a,c) => a+c.qty*c.cost, 0);
+
+    const purchase = {
+        id: DB.next_pur_id++,
+        date: today(),
+        supplier, ref,
+        items: purCart.map(c => ({ name:c.name, qty:c.qty, cost:c.cost })),
+        total,
+    };
+
+    // Add stock
+    purCart.forEach(c => {
+        const prod = DB.products.find(p => p.id === c.id);
+        if (prod) prod.stock += c.qty;
+    });
+
+    DB.purchases.push(purchase);
+    saveDB();
+
+    showToast(`Purchase #${purchase.id} saved! Total: Rs. ${total.toLocaleString()}`);
+    clearPurchase();
+    document.getElementById('pur-supplier').value = 'Direct Purchase';
+    document.getElementById('pur-ref').value = '';
+    renderPurchaseProducts();
+}
+
+function renderPurchaseHistory() {
+    const tbody = document.getElementById('pur-history-table');
+    const purchases = (DB.purchases || []).slice().reverse();
+    const empty = document.getElementById('pur-history-empty');
+    tbody.innerHTML = '';
+    if (!purchases.length) { empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+    purchases.forEach(p => {
+        tbody.innerHTML += `<tr>
+            <td class="mono" style="color:var(--blue);">#${p.id}</td>
+            <td>${p.date}</td>
+            <td style="font-weight:600;">${p.supplier}</td>
+            <td>${p.items.length} item(s)</td>
+            <td style="text-align:right; font-weight:700; color:var(--blue);">Rs. ${p.total.toLocaleString()}</td>
+        </tr>`;
+    });
+}
+
+// =============================================
+// STOCK CONTROL
+// =============================================
+function renderStock() {
+    const products = DB.products || [];
+    const low = products.filter(p => p.stock <= p.min_stock && p.stock > 0);
+    const out = products.filter(p => p.stock <= 0);
+
+    document.getElementById('stk-total-prod').textContent = products.length;
+    document.getElementById('stk-total-units').textContent = products.reduce((a,p)=>a+p.stock,0).toLocaleString();
+    document.getElementById('stk-low').textContent = low.length;
+    document.getElementById('stk-out').textContent = out.length;
+
+    const lowTbody = document.getElementById('stk-low-table');
+    const lowEmpty = document.getElementById('stk-low-empty');
+    lowTbody.innerHTML = '';
+    if (!low.length) lowEmpty.style.display = 'block';
+    else { lowEmpty.style.display = 'none'; low.forEach(p => { lowTbody.innerHTML += `<tr><td style="font-weight:600;">${p.name}</td><td style="text-align:right; color:var(--yellow); font-weight:700;">${p.stock}</td><td style="text-align:right; color:var(--text-secondary);">${p.min_stock}</td></tr>`; }); }
+
+    const outTbody = document.getElementById('stk-out-table');
+    const outEmpty = document.getElementById('stk-out-empty');
+    outTbody.innerHTML = '';
+    if (!out.length) outEmpty.style.display = 'block';
+    else { outEmpty.style.display = 'none'; out.forEach(p => { outTbody.innerHTML += `<tr><td style="font-weight:600;">${p.name}</td><td><span class="badge badge-red">Out of Stock</span></td></tr>`; }); }
+
+    const fullTbody = document.getElementById('stk-full-table');
+    fullTbody.innerHTML = '';
+    products.slice().reverse().forEach(p => {
+        const status = p.stock <= 0 ? '<span class="badge badge-red">Out of Stock</span>' : (p.stock <= p.min_stock ? '<span class="badge badge-yellow">Low Stock</span>' : '<span class="badge badge-green">In Stock</span>');
+        fullTbody.innerHTML += `<tr>
+            <td class="mono" style="color:var(--text-secondary);">#${String(p.id).padStart(5,'0')}</td>
+            <td style="font-weight:600;">${p.name}</td>
+            <td>${p.category||'—'}</td>
+            <td style="text-align:right; font-weight:bold; color:${p.stock<=0?'var(--danger)':p.stock<=p.min_stock?'var(--yellow)':'var(--accent)'};">${p.stock}</td>
+            <td style="text-align:right; color:var(--text-secondary);">${p.min_stock}</td>
+            <td>${status}</td>
+        </tr>`;
+    });
+
+    // Populate adjust modal
+    const adjSel = document.getElementById('adj-product');
+    adjSel.innerHTML = '';
+    products.forEach(p => { adjSel.innerHTML += `<option value="${p.id}">${p.name} (Stock: ${p.stock})</option>`; });
+}
+
+function openAdjustModal() { document.getElementById('modal-adjust').classList.add('open'); }
+
+function saveAdjustment() {
+    const id = parseInt(document.getElementById('adj-product').value);
+    const type = document.getElementById('adj-type').value;
+    const qty = parseInt(document.getElementById('adj-qty').value) || 0;
+    if (!qty) { showToast('Enter a valid quantity.', true); return; }
+    const prod = DB.products.find(p => p.id === id);
+    if (!prod) return;
+    if (type === 'add') prod.stock += qty;
+    else if (type === 'remove') prod.stock = Math.max(0, prod.stock - qty);
+    else prod.stock = qty;
+    saveDB();
+    closeModal('modal-adjust');
+    renderStock();
+    showToast(`Stock adjusted for "${prod.name}". New stock: ${prod.stock}`);
+}
+
+// =============================================
+// SALES HISTORY
+// =============================================
+function renderSalesHistory() {
+    const sales = (DB.sales || []).slice().reverse();
+    const tbody = document.getElementById('sales-history-table');
+    const empty = document.getElementById('sales-history-empty');
+    const totalRev = sales.reduce((a,s)=>a+s.total,0);
+    document.getElementById('sh-total-rev').textContent = 'Rs. ' + totalRev.toLocaleString();
+    document.getElementById('sh-total-txn').textContent = sales.length;
+    tbody.innerHTML = '';
+    if (!sales.length) { empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+    sales.forEach(s => {
+        tbody.innerHTML += `<tr>
+            <td class="mono" style="color:var(--accent);">#${s.id}</td>
+            <td style="color:var(--text-secondary); font-size:13px;">${s.date}</td>
+            <td style="font-weight:600;">${s.customer}</td>
+            <td>${s.items.length} item(s)</td>
+            <td style="text-align:right;">Rs. ${s.subtotal.toLocaleString()}</td>
+            <td style="text-align:right; color:var(--danger);">${s.discount ? 'Rs. '+s.discount : '—'}</td>
+            <td style="text-align:right; font-weight:800; color:var(--accent);">Rs. ${s.total.toLocaleString()}</td>
+        </tr>`;
+    });
+}
+
+// =============================================
+// UDHAAR LEDGER
+// =============================================
+function renderLedger() {
+    const ledger = DB.ledger || [];
+    const customerEntries = ledger.filter(e => e.type === 'customer');
+    const supplierEntries = ledger.filter(e => e.type === 'supplier');
+
+    // Compute party balances
+    const custBalances = {};
+    customerEntries.forEach(e => {
+        if (!custBalances[e.party]) custBalances[e.party] = 0;
+        custBalances[e.party] += (e.debit - e.credit);
+    });
+    const suppBalances = {};
+    supplierEntries.forEach(e => {
+        if (!suppBalances[e.party]) suppBalances[e.party] = 0;
+        suppBalances[e.party] += (e.credit - e.debit);
+    });
+
+    const totalReceivables = Object.values(custBalances).filter(v=>v>0).reduce((a,b)=>a+b,0);
+    const totalPayables = Object.values(suppBalances).filter(v=>v>0).reduce((a,b)=>a+b,0);
+
+    document.getElementById('ledger-receivables').textContent = 'Rs. ' + totalReceivables.toLocaleString('en-US', {minimumFractionDigits:2});
+    document.getElementById('ledger-payables').textContent = 'Rs. ' + totalPayables.toLocaleString('en-US', {minimumFractionDigits:2});
+
+    // Customer table
+    const custTbody = document.getElementById('ledger-customers-table');
+    const custEmpty = document.getElementById('ledger-customers-empty');
+    custTbody.innerHTML = '';
+    const custEntries = Object.entries(custBalances).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+    if (!custEntries.length) custEmpty.style.display = 'block';
+    else { custEmpty.style.display = 'none'; custEntries.forEach(([name,bal]) => { custTbody.innerHTML += `<tr><td style="font-weight:600;">${name}</td><td style="text-align:right; color:var(--accent); font-weight:700;">Rs. ${bal.toLocaleString()}</td><td><button class="btn btn-sm btn-secondary" onclick="openLedgerEntryModal('customer','${name}')">+ Entry</button></td></tr>`; }); }
+
+    // Supplier table
+    const suppTbody = document.getElementById('ledger-suppliers-table');
+    const suppEmpty = document.getElementById('ledger-suppliers-empty');
+    suppTbody.innerHTML = '';
+    const suppEntries = Object.entries(suppBalances).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+    if (!suppEntries.length) suppEmpty.style.display = 'block';
+    else { suppEmpty.style.display = 'none'; suppEntries.forEach(([name,bal]) => { suppTbody.innerHTML += `<tr><td style="font-weight:600;">${name}</td><td style="text-align:right; color:var(--danger); font-weight:700;">Rs. ${bal.toLocaleString()}</td><td><button class="btn btn-sm btn-secondary" onclick="openLedgerEntryModal('supplier','${name}')">+ Entry</button></td></tr>`; }); }
+
+    // All entries table
+    const allTbody = document.getElementById('ledger-all-table');
+    const allEmpty = document.getElementById('ledger-all-empty');
+    allTbody.innerHTML = '';
+    if (!ledger.length) allEmpty.style.display = 'block';
+    else {
+        allEmpty.style.display = 'none';
+        ledger.slice().reverse().forEach(e => {
+            const typeColor = e.type==='customer' ? 'var(--accent)' : 'var(--danger)';
+            allTbody.innerHTML += `<tr>
+                <td style="color:var(--text-secondary); font-size:13px;">${e.date}</td>
+                <td><span class="badge ${e.type==='customer'?'badge-green':'badge-red'}">${e.type}</span></td>
+                <td style="font-weight:600;">${e.party}</td>
+                <td style="color:var(--text-secondary); font-size:13px;">${e.desc||'—'}</td>
+                <td style="text-align:right; color:var(--danger); font-weight:${e.debit?'700':'400'};">${e.debit ? 'Rs. '+e.debit.toLocaleString() : '—'}</td>
+                <td style="text-align:right; color:var(--accent); font-weight:${e.credit?'700':'400'};">${e.credit ? 'Rs. '+e.credit.toLocaleString() : '—'}</td>
+            </tr>`;
+        });
+    }
+}
+
+function openLedgerEntryModal(type, partyName='') {
+    document.getElementById('ledger-entry-type').value = type;
+    document.getElementById('modal-ledger-title').textContent = type==='customer' ? '📥 Add Customer Entry' : '📤 Add Supplier Entry';
+    document.getElementById('le-party').value = partyName;
+    document.getElementById('le-date').value = today();
+    document.getElementById('le-ref').value = '';
+    document.getElementById('le-desc').value = '';
+    document.getElementById('le-debit').value = '';
+    document.getElementById('le-credit').value = '';
+    document.getElementById('modal-ledger').classList.add('open');
+}
+
+function saveLedgerEntry() {
+    const type = document.getElementById('ledger-entry-type').value;
+    const party = document.getElementById('le-party').value.trim();
+    const date = document.getElementById('le-date').value;
+    const debit = parseFloat(document.getElementById('le-debit').value) || 0;
+    const credit = parseFloat(document.getElementById('le-credit').value) || 0;
+    if (!party) { showToast('Party name is required.', true); return; }
+    if (!debit && !credit) { showToast('Enter debit or credit amount.', true); return; }
+
+    DB.ledger.push({
+        id: DB.next_ledger_id++, date, type, party,
+        desc: document.getElementById('le-desc').value.trim(),
+        ref: document.getElementById('le-ref').value.trim(),
+        debit, credit,
+    });
+    saveDB();
+    closeModal('modal-ledger');
+    renderLedger();
+    showToast('Ledger entry saved!');
+}
+
+// =============================================
+// ACCOUNTING
+// =============================================
+let currentAcctTab = 'journal';
+
+function showAcctTab(tab) {
+    currentAcctTab = tab;
+    document.querySelectorAll('.acct-tab').forEach(t => t.style.display='none');
+    document.getElementById('acct-' + tab).style.display = 'block';
+}
+
+function renderAccounting() {
+    const journal = DB.journal_entries || [];
+    const accounts = DB.accounts || [];
+
+    // Compute totals from journal entries
+    let revenue=0, expenses=0, cash=0;
+    journal.forEach(je => {
+        je.lines.forEach(line => {
+            const acc = accounts.find(a => a.name === line.account);
+            if (!acc) return;
+            if (acc.type === 'Income') revenue += (line.credit - line.debit);
+            if (acc.type === 'Expense') expenses += (line.debit - line.credit);
+            if (acc.code === '1001') cash += (line.debit - line.credit);
+        });
+    });
+    const profit = revenue - expenses;
+
+    document.getElementById('acct-revenue').textContent = 'Rs. ' + revenue.toLocaleString();
+    document.getElementById('acct-expenses').textContent = 'Rs. ' + expenses.toLocaleString();
+    document.getElementById('acct-profit').textContent = 'Rs. ' + profit.toLocaleString();
+    document.getElementById('acct-cash').textContent = 'Rs. ' + cash.toLocaleString();
+
+    const healthBar = document.getElementById('acct-health-bar');
+    if (profit > 0) healthBar.innerHTML = '<i class="bx bx-check-circle" style="color:var(--accent);font-size:20px;"></i> 🟢 Excellent: Business is highly profitable';
+    else if (profit === 0) healthBar.innerHTML = '<i class="bx bx-minus-circle" style="color:var(--yellow);font-size:20px;"></i> 🟡 Break-even: Revenues and expenses balanced';
+    else healthBar.innerHTML = '<i class="bx bx-x-circle" style="color:var(--danger);font-size:20px;"></i> 🔴 Caution: Losses detected. Audit expenses closely';
+
+    renderJournalHistory();
+    updateGlFilter();
+    renderTrialBalance();
+    renderPL();
+    showAcctTab(currentAcctTab);
+}
+
+function renderJournalHistory() {
+    const journal = (DB.journal_entries || []).slice().reverse();
+    const tbody = document.getElementById('je-history-table');
+    const empty = document.getElementById('je-empty');
+    tbody.innerHTML = '';
+    if (!journal.length) { empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+    journal.forEach(je => {
+        je.lines.forEach((line, i) => {
+            tbody.innerHTML += `<tr>
+                <td style="color:var(--text-secondary); font-size:13px;">${i===0?je.date:''}</td>
+                <td style="${i===0?'font-weight:600;':'color:var(--text-secondary);font-size:12px;'}">${i===0?je.narr:''}</td>
+                <td>${line.account}</td>
+                <td style="text-align:right; color:var(--danger); font-weight:${line.debit?'700':'400'};">${line.debit?'Rs. '+line.debit.toLocaleString():'—'}</td>
+                <td style="text-align:right; color:var(--accent); font-weight:${line.credit?'700':'400'};">${line.credit?'Rs. '+line.credit.toLocaleString():'—'}</td>
+            </tr>`;
+        });
+    });
+}
+
+function addJournalLine() {
+    const container = document.getElementById('je-lines');
+    const accounts = DB.accounts || [];
+    const opts = accounts.map(a => `<option>${a.name}</option>`).join('');
+    const line = document.createElement('div');
+    line.style = 'display:grid; grid-template-columns:2fr 1fr 1fr 40px; gap:8px; margin-bottom:8px; align-items:center;';
+    line.className = 'je-line';
+    line.innerHTML = `<select class="fc" style="padding:9px 10px; font-size:13px;">${opts}</select>
+        <input type="number" class="fc" placeholder="0.00" style="padding:9px; font-size:13px;" min="0" step="0.01">
+        <input type="number" class="fc" placeholder="0.00" style="padding:9px; font-size:13px;" min="0" step="0.01">
+        <button class="btn btn-danger btn-sm" style="padding:8px;" onclick="this.parentElement.remove()"><i class='bx bx-x'></i></button>`;
+    container.appendChild(line);
+}
+
+function resetJournalLines() {
+    const container = document.getElementById('je-lines');
+    const fixed = container.querySelector('div[style*="grid"]');
+    if (fixed) return;
+    // Add 2 default lines
+    container.querySelectorAll('.je-line').forEach(l=>l.remove());
+    addJournalLine();
+    addJournalLine();
+}
+
+function postJournalEntry() {
+    const date = document.getElementById('je-date').value;
+    const narr = document.getElementById('je-narr').value.trim();
+    if (!date || !narr) { showToast('Date and narration are required.', true); return; }
+
+    const lines = [];
+    let totalDebit = 0, totalCredit = 0;
+    document.querySelectorAll('.je-line').forEach(row => {
+        const inputs = row.querySelectorAll('input');
+        const sel = row.querySelector('select');
+        const debit = parseFloat(inputs[0].value) || 0;
+        const credit = parseFloat(inputs[1].value) || 0;
+        if (debit || credit) { lines.push({ account: sel.value, debit, credit }); totalDebit+=debit; totalCredit+=credit; }
+    });
+
+    if (!lines.length) { showToast('Add at least one line.', true); return; }
+    if (Math.abs(totalDebit - totalCredit) > 0.01) { showToast(`Entry not balanced! Debit: ${totalDebit} ≠ Credit: ${totalCredit}`, true); return; }
+
+    DB.journal_entries.push({ id: DB.next_je_id++, date, narr, lines });
+    saveDB();
+
+    document.getElementById('je-narr').value = '';
+    document.querySelectorAll('.je-line').forEach(l=>l.remove());
+    resetJournalLines();
+    renderAccounting();
+    showToast('Journal entry posted!');
+}
+
+function updateGlFilter() {
+    const sel = document.getElementById('gl-account-filter');
+    const current = sel.value;
+    sel.innerHTML = '<option value="all">All Accounts</option>';
+    (DB.accounts||[]).forEach(a => { sel.innerHTML += `<option value="${a.name}" ${current===a.name?'selected':''}>${a.name}</option>`; });
+}
+
+function renderGeneralLedger() {
+    const filter = document.getElementById('gl-account-filter').value;
+    const journal = DB.journal_entries || [];
+    const tbody = document.getElementById('gl-table');
+    const empty = document.getElementById('gl-empty');
+    tbody.innerHTML = '';
+    const rows = [];
+    journal.forEach(je => {
+        je.lines.forEach(line => {
+            if (filter === 'all' || line.account === filter) {
+                rows.push({ date:je.date, account:line.account, narr:je.narr, debit:line.debit, credit:line.credit });
+            }
+        });
+    });
+    rows.sort((a,b) => a.date.localeCompare(b.date));
+    if (!rows.length) { empty.style.display='block'; return; }
+    empty.style.display='none';
+    let balance = 0;
+    rows.forEach(r => {
+        balance += r.debit - r.credit;
+        tbody.innerHTML += `<tr>
+            <td style="color:var(--text-secondary); font-size:13px;">${r.date}</td>
+            <td style="font-weight:600;">${r.account}</td>
+            <td style="color:var(--text-secondary); font-size:13px;">${r.narr}</td>
+            <td style="text-align:right; color:var(--danger);">${r.debit?'Rs. '+r.debit.toLocaleString():'—'}</td>
+            <td style="text-align:right; color:var(--accent);">${r.credit?'Rs. '+r.credit.toLocaleString():'—'}</td>
+            <td style="text-align:right; font-weight:700; color:${balance>=0?'var(--accent)':'var(--danger)'};">Rs. ${balance.toLocaleString()}</td>
+        </tr>`;
+    });
+}
+
+function renderTrialBalance() {
+    const journal = DB.journal_entries || [];
+    const accounts = DB.accounts || [];
+    const balances = {};
+    accounts.forEach(a => { balances[a.name] = { debit:0, credit:0, type:a.type, code:a.code }; });
+    journal.forEach(je => {
+        je.lines.forEach(line => {
+            if (!balances[line.account]) balances[line.account] = { debit:0, credit:0, type:'Unknown', code:'—' };
+            balances[line.account].debit += line.debit;
+            balances[line.account].credit += line.credit;
+        });
+    });
+    const tbody = document.getElementById('tb-table');
+    const tfoot = document.getElementById('tb-footer');
+    const empty = document.getElementById('tb-empty');
+    tbody.innerHTML = '';
+    let totalDebit=0, totalCredit=0;
+    const entries = Object.entries(balances).filter(([,v])=>v.debit||v.credit);
+    if (!entries.length) { empty.style.display='block'; tfoot.innerHTML=''; return; }
+    empty.style.display='none';
+    entries.forEach(([name, data]) => {
+        totalDebit+=data.debit; totalCredit+=data.credit;
+        tbody.innerHTML += `<tr>
+            <td class="mono" style="color:var(--text-secondary);">${data.code}</td>
+            <td style="font-weight:600;">${name}</td>
+            <td><span class="badge badge-blue">${data.type}</span></td>
+            <td style="text-align:right; color:var(--danger);">${data.debit?'Rs. '+data.debit.toLocaleString():'—'}</td>
+            <td style="text-align:right; color:var(--accent);">${data.credit?'Rs. '+data.credit.toLocaleString():'—'}</td>
+        </tr>`;
+    });
+    const balanced = Math.abs(totalDebit-totalCredit)<0.01;
+    tfoot.innerHTML = `<tr style="border-top:2px solid var(--border-color); font-weight:800; font-size:15px;">
+        <td colspan="3" style="padding:12px 10px;">TOTALS <span style="font-size:12px; margin-left:10px; color:${balanced?'var(--accent)':'var(--danger)'};">${balanced?'✅ Balanced':'⚠️ Unbalanced'}</span></td>
+        <td style="text-align:right; color:var(--danger);">Rs. ${totalDebit.toLocaleString()}</td>
+        <td style="text-align:right; color:var(--accent);">Rs. ${totalCredit.toLocaleString()}</td>
+    </tr>`;
+}
+
+function renderPL() {
+    const journal = DB.journal_entries || [];
+    const accounts = DB.accounts || [];
+    let revenue=0, expenses=0;
+    const revItems=[], expItems={};
+    journal.forEach(je => {
+        je.lines.forEach(line => {
+            const acc = accounts.find(a=>a.name===line.account);
+            if (!acc) return;
+            if (acc.type==='Income') { revenue+=(line.credit-line.debit); revItems.push({name:line.account,amount:(line.credit-line.debit)}); }
+            if (acc.type==='Expense') { expenses+=(line.debit-line.credit); expItems[line.account]=(expItems[line.account]||0)+(line.debit-line.credit); }
+        });
+    });
+    const profit=revenue-expenses;
+    const container = document.getElementById('pl-content');
+    let html = `
+        <div style="border-bottom:2px solid var(--border-color); padding-bottom:12px; margin-bottom:12px;">
+            <div style="font-weight:700; font-size:13px; text-transform:uppercase; color:var(--accent); margin-bottom:10px;">INCOME / REVENUE</div>`;
+    revItems.forEach(i => { html += `<div style="display:flex; justify-content:space-between; padding:6px 0; font-size:14px;"><span>${i.name}</span><span>Rs. ${i.amount.toLocaleString()}</span></div>`; });
+    if (!revItems.length) html += '<div style="color:var(--text-secondary); font-size:13px; padding:6px 0;">No income entries.</div>';
+    html += `<div style="display:flex; justify-content:space-between; padding:10px 0; font-size:15px; font-weight:700; border-top:1px solid var(--border-color); margin-top:8px;"><span>Total Revenue</span><span style="color:var(--accent);">Rs. ${revenue.toLocaleString()}</span></div></div>
+        <div style="border-bottom:2px solid var(--border-color); padding-bottom:12px; margin-bottom:12px;">
+            <div style="font-weight:700; font-size:13px; text-transform:uppercase; color:var(--danger); margin-bottom:10px;">EXPENSES</div>`;
+    Object.entries(expItems).forEach(([name,amt]) => { html += `<div style="display:flex; justify-content:space-between; padding:6px 0; font-size:14px;"><span>${name}</span><span style="color:var(--danger);">Rs. ${amt.toLocaleString()}</span></div>`; });
+    if (!Object.keys(expItems).length) html += '<div style="color:var(--text-secondary); font-size:13px; padding:6px 0;">No expense entries.</div>';
+    html += `<div style="display:flex; justify-content:space-between; padding:10px 0; font-size:15px; font-weight:700; border-top:1px solid var(--border-color); margin-top:8px;"><span>Total Expenses</span><span style="color:var(--danger);">Rs. ${expenses.toLocaleString()}</span></div></div>
+        <div style="background:${profit>=0?'rgba(16,185,129,0.1)':'rgba(239,68,68,0.1)'}; border:1px solid ${profit>=0?'rgba(16,185,129,0.25)':'rgba(239,68,68,0.25)'}; padding:16px; border-radius:10px;">
+            <div style="display:flex; justify-content:space-between; font-size:18px; font-weight:800;"><span>${profit>=0?'Net Profit 🟢':'Net Loss 🔴'}</span><span style="color:${profit>=0?'var(--accent)':'var(--danger)'};">Rs. ${profit.toLocaleString()}</span></div>
+        </div>`;
+    container.innerHTML = html;
+}
+
+// =============================================
+// USERS
+// =============================================
+function renderUsers() {
+    const users = DB.users || [];
+    const tbody = document.getElementById('users-table');
+    tbody.innerHTML = '';
+    users.forEach(u => {
+        const roleColor = u.role==='admin'?'badge-green':u.role==='manager'?'badge-blue':'badge-yellow';
+        tbody.innerHTML += `<tr>
+            <td style="font-weight:600;">${u.name}</td>
+            <td style="color:var(--text-secondary);">${u.email}</td>
+            <td><span class="badge ${roleColor}">${u.role.toUpperCase()}</span></td>
+            <td>Tenant #${u.tenant_id}</td>
+            <td>${u.id !== currentUser.id ? `<button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id})"><i class='bx bx-trash'></i></button>` : '<span class="badge badge-green">You</span>'}</td>
+        </tr>`;
+    });
+}
+
+function openAddUserModal() { document.getElementById('modal-add-user').classList.add('open'); }
+
+function saveNewUser() {
+    const name = document.getElementById('nu-name').value.trim();
+    const email = document.getElementById('nu-email').value.trim();
+    const pass = document.getElementById('nu-pass').value;
+    const role = document.getElementById('nu-role').value;
+    if (!name || !email || !pass) { showToast('All fields required.', true); return; }
+    if (DB.users.find(u=>u.email===email)) { showToast('Email already exists.', true); return; }
+    DB.users.push({ id: DB.next_user_id++, name, email, role, tenant_id: currentUser.tenant_id });
+    saveDB();
+    closeModal('modal-add-user');
+    renderUsers();
+    showToast('User added successfully!');
+    ['nu-name','nu-email','nu-pass'].forEach(id => document.getElementById(id).value='');
+}
+
+function deleteUser(id) {
+    if (!confirm('Remove this user?')) return;
+    DB.users = DB.users.filter(u=>u.id!==id);
+    saveDB();
+    renderUsers();
+    showToast('User removed.');
+}
+
+// =============================================
+// UTILITIES
+// =============================================
+function showToast(msg, isError=false) {
+    const toast = document.getElementById('toast');
+    const icon = toast.querySelector('i');
+    document.getElementById('toast-msg').textContent = msg;
+    toast.className = 'toast' + (isError ? ' error' : '');
+    icon.className = isError ? 'bx bx-error-circle' : 'bx bx-check-circle';
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3200);
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// Close modals clicking overlay
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', function(e) {
+        if (e.target === this) closeModal(this.id);
+    });
+});
+
+// Keyboard login
+document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && document.getElementById('login-screen').style.display !== 'none') doLogin();
+});
+
+// =============================================
+// INIT
+// =============================================
+window.addEventListener('load', () => {
+    setTimeout(() => {
+        document.getElementById('loader').style.opacity = '0';
+        setTimeout(() => document.getElementById('loader').style.display = 'none', 500);
+    }, 800);
+});
+</script>
+</body>
+</html>
+<script>
+// PWA Service Worker
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+            .then(r => console.log('SW registered'))
+            .catch(e => console.log('SW failed:', e));
+    });
+}
+
+// Install Prompt
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    showInstallBanner();
+});
+
+function showInstallBanner() {
+    if (document.getElementById('install-banner')) return;
+    const banner = document.createElement('div');
+    banner.id = 'install-banner';
+    banner.style = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#10b981,#059669);color:#fff;padding:14px 20px;border-radius:12px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 30px rgba(16,185,129,0.4);z-index:9990;font-size:14px;font-weight:600;max-width:360px;width:90%;animation:fadeSlideUp 0.5s ease;';
+    banner.innerHTML = '<i class="bx bx-download" style="font-size:22px;flex-shrink:0;"></i><div><div style="font-size:15px;font-weight:700;">📲 Install ERP App</div><div style="font-size:12px;opacity:0.9;">Add to home screen for quick access</div></div><button onclick="installApp()" style="background:rgba(255,255,255,0.25);border:none;color:#fff;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px;flex-shrink:0;">Install</button><button onclick="this.parentElement.remove()" style="background:transparent;border:none;color:rgba(255,255,255,0.7);cursor:pointer;font-size:22px;padding:0 4px;flex-shrink:0;">×</button>';
+    document.body.appendChild(banner);
+    setTimeout(() => { if (banner.parentNode) banner.remove(); }, 15000);
+}
+
+function installApp() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(c => {
+        if (c.outcome === 'accepted') showToast('App installed! Check your home screen.');
+        deferredPrompt = null;
+        const b = document.getElementById('install-banner');
+        if (b) b.remove();
+    });
+}
+
+window.addEventListener('appinstalled', () => showToast('ERP App installed successfully!'));
+</script>
